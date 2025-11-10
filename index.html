@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Link Hub</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .link-button {
+      transition: all 0.3s ease;
+    }
+    
+    .link-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .profile-avatar {
+      transition: transform 0.3s ease;
+    }
+    
+    .profile-avatar:hover {
+      transform: scale(1.05);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app" class="min-h-full flex items-center justify-center p-6">
+   <div class="w-full max-w-md"><!-- Profile Section -->
+    <div class="text-center mb-8">
+     <div class="profile-avatar w-24 h-24 mx-auto mb-4 rounded-full flex items-center justify-center text-5xl">
+      👤
+     </div>
+     <h1 id="profile-name" class="text-3xl font-bold mb-2"></h1>
+     <p id="profile-bio" class="text-lg opacity-90"></p>
+    </div><!-- Links Section -->
+    <div id="links-container" class="space-y-4"><!-- Links will be rendered here -->
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#6366f1",
+      surface_color: "#ffffff",
+      text_color: "#1f2937",
+      primary_action_color: "#8b5cf6",
+      secondary_action_color: "#ec4899",
+      font_family: "Inter",
+      font_size: 16,
+      profile_name: "Nama Anda",
+      profile_bio: "Temukan semua link penting saya di sini",
+      link1_text: "Website Saya",
+      link1_url: "https://example.com",
+      link2_text: "Instagram",
+      link2_url: "https://instagram.com",
+      link3_text: "YouTube",
+      link3_url: "https://youtube.com",
+      link4_text: "Email Saya",
+      link4_url: "mailto:hello@example.com"
+    };
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+      
+      // Apply background color
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${primaryActionColor} 100%)`;
+      
+      // Update profile section
+      const profileName = document.getElementById('profile-name');
+      const profileBio = document.getElementById('profile-bio');
+      
+      profileName.textContent = config.profile_name || defaultConfig.profile_name;
+      profileBio.textContent = config.profile_bio || defaultConfig.profile_bio;
+      
+      profileName.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      profileName.style.fontSize = `${baseSize * 1.875}px`;
+      profileName.style.color = surfaceColor;
+      
+      profileBio.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      profileBio.style.fontSize = `${baseSize * 1.125}px`;
+      profileBio.style.color = surfaceColor;
+      
+      // Render links
+      const linksContainer = document.getElementById('links-container');
+      linksContainer.innerHTML = '';
+      
+      const links = [
+        { text: config.link1_text || defaultConfig.link1_text, url: config.link1_url || defaultConfig.link1_url },
+        { text: config.link2_text || defaultConfig.link2_text, url: config.link2_url || defaultConfig.link2_url },
+        { text: config.link3_text || defaultConfig.link3_text, url: config.link3_url || defaultConfig.link3_url },
+        { text: config.link4_text || defaultConfig.link4_text, url: config.link4_url || defaultConfig.link4_url }
+      ];
+      
+      links.forEach(link => {
+        if (link.text && link.url) {
+          const linkElement = document.createElement('a');
+          linkElement.href = link.url;
+          linkElement.target = '_blank';
+          linkElement.rel = 'noopener noreferrer';
+          linkElement.className = 'link-button block w-full text-center py-4 px-6 rounded-xl font-semibold';
+          linkElement.textContent = link.text;
+          linkElement.style.backgroundColor = surfaceColor;
+          linkElement.style.color = textColor;
+          linkElement.style.fontFamily = `${customFont}, ${baseFontStack}`;
+          linkElement.style.fontSize = `${baseSize * 1.125}px`;
+          linkElement.style.textDecoration = 'none';
+          linkElement.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+          
+          linksContainer.appendChild(linkElement);
+        }
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["profile_name", config.profile_name || defaultConfig.profile_name],
+        ["profile_bio", config.profile_bio || defaultConfig.profile_bio],
+        ["link1_text", config.link1_text || defaultConfig.link1_text],
+        ["link1_url", config.link1_url || defaultConfig.link1_url],
+        ["link2_text", config.link2_text || defaultConfig.link2_text],
+        ["link2_url", config.link2_url || defaultConfig.link2_url],
+        ["link3_text", config.link3_text || defaultConfig.link3_text],
+        ["link3_url", config.link3_url || defaultConfig.link3_url],
+        ["link4_text", config.link4_text || defaultConfig.link4_text],
+        ["link4_url", config.link4_url || defaultConfig.link4_url]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99c2670d644af46d',t:'MTc2Mjc0NDcwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
